@@ -1,0 +1,139 @@
+<article class="card" [class.card--win]="statusClass() === 'card--win'" [attr.aria-label]="label()">
+  <header class="card__head">
+    <span class="rank" [class.rank--first]="ready() && result().position === 1">
+      @if (ready() && result().position === 1) {
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" fill="currentColor" />
+        </svg>
+      }
+      @if (ready() && result().position) {
+        {{ result().position }}º
+      } @else {
+        <span aria-hidden="true">•</span>
+      }
+    </span>
+    <h2 class="card__title">{{ label() }}</h2>
+    @if (removable()) {
+      <button type="button" class="icon-btn" (click)="remove.emit()" [attr.aria-label]="'Remover ' + label()">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none" />
+        </svg>
+      </button>
+    }
+  </header>
+
+  <div class="fields">
+    <div class="field">
+      <label class="field__label" [for]="'price-' + card().id">Preço</label>
+      <div class="well">
+        <span class="well__prefix">R$</span>
+        <input
+          [id]="'price-' + card().id"
+          class="well__input"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="0,00"
+          [value]="priceText()"
+          (input)="onPrice($event)"
+        />
+      </div>
+    </div>
+
+    @if (isPaper()) {
+      <div class="field">
+        <label class="field__label" [for]="'rolls-' + card().id">Rolos (vazio = 1)</label>
+        <div class="well">
+          <input
+            [id]="'rolls-' + card().id"
+            class="well__input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="1"
+            [value]="card().rolls"
+            (input)="onRolls($event)"
+          />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field__label" [for]="'meters-' + card().id">Metros por rolo</label>
+        <div class="well">
+          <input
+            [id]="'meters-' + card().id"
+            class="well__input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="30"
+            [value]="card().meters"
+            (input)="onDecimal($event, 'meters')"
+          />
+          <span class="well__suffix">m</span>
+        </div>
+      </div>
+      @if (paperMode() === 'camada') {
+      <div class="field field--full">
+        <span class="field__label" [id]="'layers-' + card().id">Folha</span>
+        <div class="chips" role="group" [attr.aria-labelledby]="'layers-' + card().id">
+          <button type="button" class="chip" [class.chip--on]="card().layers === 1" [attr.aria-pressed]="card().layers === 1" (click)="setLayers(1)">Simples</button>
+          <button type="button" class="chip" [class.chip--on]="card().layers === 2" [attr.aria-pressed]="card().layers === 2" (click)="setLayers(2)">Dupla</button>
+        </div>
+      </div>
+      }
+    } @else {
+      <div class="field">
+        <label class="field__label" [for]="'qty-' + card().id">Quantidade</label>
+        <div class="well">
+          <input
+            [id]="'qty-' + card().id"
+            class="well__input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="0"
+            [value]="card().qty"
+            (input)="onDecimal($event, 'qty')"
+          />
+        </div>
+      </div>
+      @if (rule().units.length > 1) {
+        <div class="field field--full">
+          <span class="field__label" [id]="'unit-' + card().id">Unidade</span>
+          <div class="chips" role="group" [attr.aria-labelledby]="'unit-' + card().id">
+            @for (u of rule().units; track u.value) {
+              <button type="button" class="chip" [class.chip--on]="card().unit === u.value" [attr.aria-pressed]="card().unit === u.value" (click)="setUnit(u.value)">{{ u.label }}</button>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <footer class="verdict" aria-live="polite">
+    @if (ready() && result().cost) {
+      <div class="verdict__rates">
+        <span class="rate">{{ primary() }}</span>
+        @if (secondary()) {
+          <span class="rate rate--sub">{{ secondary() }}</span>
+        }
+      </div>
+      @switch (result().status) {
+        @case ('winner') {
+          <span class="badge badge--win">COMPENSA MAIS!</span>
+        }
+        @case ('tie') {
+          <span class="badge badge--win">EMPATADO</span>
+        }
+        @case ('worse') {
+          <span class="verdict__diff">
+            <strong>{{ diff() }}</strong>
+            <small>que o vencedor</small>
+          </span>
+        }
+      }
+    } @else {
+      <span class="hint">Preencha os campos</span>
+    }
+  </footer>
+</article>

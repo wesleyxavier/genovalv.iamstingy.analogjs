@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mão de Vaca</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Compare preços de supermercado e descubra qual produto compensa mais." />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>
+      // Evita flash de tema: aplica o tema salvo antes de renderizar.
+      try {
+        var s = JSON.parse(localStorage.getItem('mao-de-vaca:v1') || 'null');
+        var t = s && s.theme ? s.theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>
