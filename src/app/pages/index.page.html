@@ -1,0 +1,362 @@
+<div class="mdv-shell">
+  <div aria-hidden="true" class="mdv-blob-1"></div>
+  <div aria-hidden="true" class="mdv-blob-2"></div>
+
+  <app-watermark />
+
+  <header class="mdv-header">
+    <app-cow-header [mood]="vm().mood" />
+
+    <h1 class="mdv-title">Mão de<br />Vaca</h1>
+  </header>
+
+  <section aria-live="polite" class="pop mdv-bubble">
+    <div class="mdv-bubble-title">{{ vm().bubbleTitle }}</div>
+    <div class="mdv-bubble-text">{{ vm().bubbleText }}</div>
+  </section>
+
+  <div
+    role="group"
+    aria-label="Produtos para comparar"
+    class="mdv-carousel"
+    (pointerdown)="onSwipeDown($event)"
+    (pointerup)="onSwipeUp($event)"
+  >
+    @if (store.canAdd()) {
+      <button
+        type="button"
+        class="press mdv-add-btn"
+        aria-label="Adicionar produto"
+        (click)="store.add()"
+      >
+        +
+      </button>
+    }
+
+    <app-dashed-ellipse />
+
+    @for (item of vm().items; track item.id) {
+      <button
+        type="button"
+        class="press ring mdv-card"
+        [attr.aria-pressed]="item.active"
+        [attr.aria-label]="item.name"
+        (click)="store.selectCard(item.id)"
+        [style.border]="'3px solid ' + item.cardBorder"
+        [style.background]="item.cardBg"
+        [style.box-shadow]="'0 4px 0 ' + item.cardShadow"
+        [style.top]="item.top"
+        [style.transform]="item.transform"
+        [style.z-index]="item.zIndex"
+        [style.opacity]="item.opacity"
+      >
+        <span class="mdv-card-head">
+          <span class="mdv-card-name">{{ item.name }}</span>
+          @if (item.pillText) {
+            <span
+              class="mdv-pill"
+              [style.background]="item.worse ? 'rgba(201,59,59,.12)' : 'var(--winBg)'"
+              [style.color]="item.worse ? 'var(--badTxt)' : 'var(--winTone)'"
+            >
+              {{ item.pillText }}
+            </span>
+          }
+        </span>
+
+        <span
+          class="mdv-card-price"
+          [style.font-size.px]="item.priceSize"
+          [style.color]="item.priceColor"
+        >
+          {{ item.priceMain }}<span class="mdv-card-suf">{{ item.priceSuf }}</span>
+        </span>
+
+        <span class="mdv-hp-track">
+          <span
+            class="mdv-hp-fill"
+            [style.width.%]="item.hpPct"
+            [style.background]="item.hpBg"
+          ></span>
+        </span>
+      </button>
+    }
+  </div>
+
+  <section aria-label="Visor" class="mdv-visor">
+    <label class="mdv-visor-group">
+      <span class="mdv-visor-label">PREÇO · {{ vm().activeLetter }}</span>
+      <span class="mdv-visor-pill" [style.border-color]="vm().priceBd">
+        <input
+          id="mdv-price"
+          type="text"
+          inputmode="numeric"
+          enterkeyhint="next"
+          autocomplete="off"
+          aria-label="Preço"
+          placeholder="0,00"
+          class="mdv-visor-input"
+          [value]="vm().priceVal"
+          (input)="onPriceInput($event)"
+          (keydown)="onPriceKey($event)"
+          (focus)="onFieldFocus('price', $event)"
+        />
+      </span>
+    </label>
+
+    <label class="mdv-visor-group">
+      <span class="mdv-visor-label">{{ vm().qtyLabel }} · {{ vm().activeLetter }}</span>
+      <span class="mdv-visor-row">
+        <span class="mdv-visor-pill" [style.border-color]="vm().qtyBd">
+          <input
+            id="mdv-qty"
+            type="text"
+            inputmode="decimal"
+            enterkeyhint="next"
+            autocomplete="off"
+            placeholder="0,00"
+            aria-label="Quantidade"
+            class="mdv-visor-input"
+            [value]="vm().qtyVal"
+            (input)="onQtyInput($event)"
+            (keydown)="onQtyKey($event)"
+            (focus)="onFieldFocus('qty', $event)"
+          />
+        </span>
+        <span class="mdv-visor-unit">{{ vm().qtyUnit }}</span>
+      </span>
+    </label>
+
+    @if (vm().isPaper) {
+      <label class="mdv-visor-group mdv-visor-group--rolls">
+        <span class="mdv-visor-label">ROLOS · {{ vm().activeLetter }}</span>
+        <span class="mdv-visor-pill" [style.border-color]="vm().rollsBd">
+          <input
+            id="mdv-rolls"
+            type="text"
+            inputmode="numeric"
+            enterkeyhint="done"
+            autocomplete="off"
+            placeholder="1"
+            aria-label="Rolos"
+            class="mdv-visor-input"
+            [value]="vm().rollsVal"
+            (input)="onRollsInput($event)"
+            (keydown)="onRollsKey($event)"
+            (focus)="onFieldFocus('rolls', $event)"
+          />
+        </span>
+      </label>
+    }
+  </section>
+
+  <div role="group" [attr.aria-label]="vm().unitLabel" class="mdv-seg-wrap">
+    <div class="mdv-seg-track">
+      @for (ub of vm().unitBtns; track ub.value) {
+        <button
+          type="button"
+          class="press mdv-seg-btn"
+          [class.mdv-seg-btn--on]="ub.on"
+          [attr.aria-pressed]="ub.on"
+          (click)="pickUnitOrLayer(ub.value)"
+        >
+          {{ ub.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="mdv-compare-wrap">
+    <button type="button" class="press mdv-compare-btn" (click)="compare()">Comparar</button>
+  </div>
+
+  <section aria-live="polite" aria-label="Cupom" class="scroll mdv-cupom">
+    <div class="mdv-cupom-head">
+      ** CUPOM MÃO DE VACA **
+      <button
+        type="button"
+        class="press mdv-clear-btn"
+        aria-label="Limpar tudo"
+        (click)="store.askClear()"
+      >
+        <app-trash-icon />
+      </button>
+    </div>
+
+    @for (item of vm().items; track item.id) {
+      <div class="mdv-cupom-row">
+        <span class="mdv-cupom-letter">{{ item.letter }}</span>
+        <span class="mdv-cupom-per">{{ item.perText }}</span>
+
+        @if (item.win) {
+          <span class="mdv-cupom-win">★ MELHOR PREÇO</span>
+        }
+        @if (item.worse) {
+          <span class="mdv-cupom-worse">{{ item.diffText }}</span>
+        }
+        @if (item.incomplete) {
+          <span class="mdv-cupom-inc">preencher…</span>
+        }
+        @if (item.removable) {
+          <button
+            type="button"
+            class="press mdv-remove-btn"
+            [attr.aria-label]="item.removeLabel"
+            (click)="store.remove(item.id)"
+          >
+            <app-trash-icon />
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  <nav role="tablist" aria-label="Tipo de comparação" class="mdv-nav">
+    @for (tp of types(); track tp.value) {
+      <button
+        type="button"
+        role="tab"
+        class="press mdv-nav-btn"
+        [class.mdv-nav-btn--on]="tp.on"
+        [attr.aria-selected]="tp.on"
+        (click)="store.setType(tp.value)"
+      >
+        <span style="display: flex" aria-hidden="true">
+          <app-type-icon [type]="tp.value" />
+        </span>
+        <span>{{ tp.label }}</span>
+      </button>
+    }
+  </nav>
+
+  @if (vm().skipAsk) {
+    <div role="alertdialog" aria-modal="true" aria-label="Calcular sem produto vazio" class="mdv-modal-backdrop mdv-modal-backdrop--skip">
+      <div class="pop mdv-modal-card" style="border: 3px solid var(--cta); box-shadow: 0 5px 0 var(--winSh)">
+        <div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 21px; line-height: 1.15; margin-bottom: 6px">
+          Calcular sem {{ vm().skipNames }}?
+        </div>
+        <div style="font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 12px">
+          {{ vm().skipNames }} {{ vm().skipWord }} sem preço ou quantidade. Se continuar, será removido da comparação.
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button
+            type="button"
+            class="press"
+            (click)="store.cancelSkip()"
+            style="flex: 1; height: 50px; border: 2px solid var(--line2); border-radius: 14px; background: #fff; color: var(--ink); font-weight: 800; font-size: 15px"
+          >
+            Voltar e preencher
+          </button>
+          <button
+            type="button"
+            class="press"
+            (click)="store.okSkip()"
+            style="flex: 1; height: 50px; border: 0; border-radius: 14px; background: var(--cta); color: var(--ctaInk); font-weight: 800; font-size: 15px; box-shadow: 0 3px 0 var(--ctaSh)"
+          >
+            Calcular sem
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (vm().confirm) {
+    <div role="alertdialog" aria-modal="true" aria-label="Confirmar limpeza" class="mdv-modal-backdrop">
+      <div class="pop mdv-modal-card" style="border: 3px solid var(--bad); box-shadow: 0 5px 0 #E8B5B5">
+        <div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.1; margin-bottom: 12px">
+          Limpar tudo e começar de novo?
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button
+            type="button"
+            class="press"
+            (click)="store.cancelClear()"
+            style="flex: 1; height: 50px; border: 2px solid var(--line2); border-radius: 14px; background: #fff; color: var(--ink); font-weight: 800; font-size: 16px"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="press"
+            (click)="store.okClear()"
+            style="flex: 1; height: 50px; border: 0; border-radius: 14px; background: var(--bad); color: #fff; font-weight: 800; font-size: 16px; box-shadow: 0 3px 0 var(--badSh)"
+          >
+            Limpar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (!store.ready()) {
+    <div role="status" aria-label="Carregando" class="mdv-modal-backdrop mdv-modal-backdrop--calc">
+      <div style="background: #fff; border: 3px solid var(--line2); border-radius: 24px; padding: 16px 22px; display: flex; align-items: center; gap: 14px; box-shadow: 0 5px 0 var(--line)">
+        <app-calc-wheel />
+        <span style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 22px">
+          Carregando<span class="dots">...</span>
+        </span>
+      </div>
+    </div>
+  }
+
+  @if (vm().calc) {
+    <div role="status" aria-label="Calculando" class="mdv-modal-backdrop mdv-modal-backdrop--calc">
+      <div style="background: #fff; border: 3px solid var(--line2); border-radius: 24px; padding: 16px 22px; display: flex; align-items: center; gap: 14px; box-shadow: 0 5px 0 var(--line)">
+        <app-calc-wheel />
+        <span style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 22px">
+          Calculando<span class="dots">...</span>
+        </span>
+      </div>
+    </div>
+  }
+
+  @if (vm().celebrate) {
+    <div role="dialog" aria-modal="true" aria-label="Resultado da comparação" class="mdv-modal-backdrop mdv-modal-backdrop--cel">
+      @for (c of confetti; track $index) {
+        <span
+          class="cf"
+          [style.left]="c.left"
+          [style.background]="c.bg"
+          [style.animation-delay]="c.delay"
+          [style.border-radius]="c.round ? '50%' : '2px'"
+        ></span>
+      }
+
+      <div class="pop mdv-modal-card" style="position: relative; background: var(--celBg); border: 3px solid var(--cel); border-radius: 28px; padding: 16px 16px 18px; text-align: center; box-shadow: 0 6px 0 var(--winSh)">
+        <div style="display: flex; justify-content: center; margin-top: -6px">
+          <app-cow-celebration />
+        </div>
+        <div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.1; color: var(--ink)">
+          Melhor economia: {{ vm().winnerName }}
+        </div>
+        <div style="font-size: 15px; font-weight: 700; color: var(--muted); margin-top: 4px">
+          Comprando esse, você economiza
+        </div>
+        <div style="display: inline-block; margin-top: 8px; background: var(--save); color: var(--saveInk); border-radius: 16px; padding: 8px 18px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.1; box-shadow: 0 4px 0 var(--saveSh)">
+          {{ vm().saveKg }}{{ vm().suffix }}
+        </div>
+        <div style="font-size: 14px; font-weight: 700; color: var(--muted); margin-top: 8px">
+          {{ vm().savePct }}% mais barato que o mais caro
+        </div>
+        <button
+          type="button"
+          class="press"
+          (click)="store.closeCelebrate()"
+          style="margin-top: 14px; width: 100%; height: 54px; border: 0; border-radius: 18px; background: var(--cta); color: var(--ctaInk); font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 20px; box-shadow: 0 4px 0 var(--ctaSh)"
+        >
+          Continuar
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (store.undoVisible()) {
+    <div role="status" class="mdv-toast">
+      <span style="flex: 1">{{ store.toastMessage() }}</span>
+      @if (store.toastUndo()) {
+        <button type="button" class="press mdv-toast-undo" (click)="store.undoClear()">
+          Desfazer
+        </button>
+      }
+    </div>
+  }
+</div>
